@@ -1,0 +1,57 @@
+services:
+  mysql:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: gateway
+      MYSQL_USER: gateway
+      MYSQL_PASSWORD: gateway
+    ports:
+      # 本机 3306、3307 已被其他 MySQL 占用，映射到 13306，本地开发连 13306
+      - "13306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-proot"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  mock-upstream:
+    build: .
+    command: uvicorn mock_upstream.main:app --host 0.0.0.0 --port 8001
+    ports:
+      - "8001:8001"
+
+  api:
+    build: .
+    # 先跑迁移再启动服务，保证干净环境下表结构就绪
+    command: sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000"
+    environment:
+      DATABASE_URL: mysql+aiomysql://gateway:gateway@mysql:3306/gateway?charset=utf8mb4
+      REDIS_URL: redis://redis:6379/0
+      MOCK_UPSTREAM_URL: http://mock-upstream:8001
+    ports:
+      # 本机 8000 已被其他服务占用，映射到 18000
+      - "18000:8000"
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+volumes:
+  mysql_data:
+  redis_data:

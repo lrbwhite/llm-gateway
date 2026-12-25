@@ -1,0 +1,7 @@
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+# 全测试会话共用一个事件循环：模块级 AsyncEngine 连接池里的连接绑定创建它的事件循环，
+# 若每个测试开新循环，跨测试复用池化连接会报 'Event loop is closed'。
+asyncio_default_fixture_loop_scope = "session"
+asyncio_default_test_loop_scope = "session"
+testpaths = ["tests"]
