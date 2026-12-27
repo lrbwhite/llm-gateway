@@ -5,3 +5,8 @@ __pycache__/
 .pytest_cache/
 .locust/
 .screenshots/
+
+# 本地协作与复习资料，不上传到公开仓库
+AGENTS.md
+docs/m1-review.md
+docs/m2-review.md

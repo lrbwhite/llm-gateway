@@ -1,12 +1,11 @@
 # LLM 推理网关
 
-高并发 LLM 推理网关后端练习项目：OpenAI 兼容接口、Key 鉴权、RPM/TPM 限流、token 配额原子扣减、精确与语义缓存、多供应商熔断切换、SSE 流式转发、异步计量与对账。目标是为 Python 后端与 AI 应用求职补齐并发、缓存、消息队列、测试与压测证据。
+面向多供应商的 OpenAI 兼容 LLM 推理网关：提供 API Key 鉴权、主备选路与故障切换、SSE 流式转发、三态熔断、请求状态机与 token 用量计量；后续扩展配额原子预扣、RPM/TPM 限流、缓存与异步计量对账。
 
-- 状态：2026-12-25 M0、M1、M2 已完成（鉴权与 Key 管理、非流式与 SSE 流式转发、首字节前故障切换、三态熔断、超时/断连/断流状态与结算，pytest 16 passed），下一步 M3 并发与一致性。需求二稿见 `docs/requirements.md`。仓库目录名仍为 `seckill`，属历史原因。
+- 当前进度：已完成鉴权与 Key 管理、非流式与 SSE 流式转发、上游响应头返回前故障切换、三态熔断、超时/断连/断流状态与结算（pytest 16 项通过），下一步为并发配额与幂等。
 - 技术栈：FastAPI、httpx、SQLAlchemy 2.0 async、Alembic、MySQL 8、Redis 7、tiktoken、pytest + httpx、Locust、Docker Compose。
-- 高并发压测打仓库内 mock 上游，零 API 成本；数据全部实测，不预填。
-- 接手说明见 `AGENTS.md`，需求与验收清单见 `docs/requirements.md`。
-- 里程碑面试问答与复习资料：`docs/m1-review.md`、`docs/m2-review.md`（后续里程碑按此格式补充）。
+- 压测打仓库内 mock 上游（支持 500、慢响应、流中途断流故障注入），零外部 API 成本；性能数据全部实测，不预填。
+- 需求与接口清单见 `docs/requirements.md`。
 
 ## 快速开始
 
